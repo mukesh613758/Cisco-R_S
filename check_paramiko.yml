@@ -1,0 +1,15 @@
+---
+- name: Check Paramiko Version
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Check Paramiko
+      ansible.builtin.command:
+        cmd: python3 -c "import paramiko; print(paramiko.__version__); print(paramiko.Transport._preferred_kex)"
+      register: output
+
+    - name: Display output
+      debug:
+        var: output.stdout_lines
