@@ -1,0 +1,16 @@
+---
+- name: Cisco Show Commands
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Execute show command
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief
+          - show version
+      register: output
+
+    - name: Display output
+      debug:
+        var: output.stdout_lines
