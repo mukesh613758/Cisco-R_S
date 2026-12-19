@@ -4,13 +4,17 @@
   gather_facts: false
 
   tasks:
-    - name: Execute show command
+    - name: Execute show commands
       cisco.ios.ios_command:
         commands:
           - show ip interface brief
           - show version
       register: output
 
-    - name: Display output
-      debug:
-        var: output.stdout_lines
+    - name: Display interface details
+      ansible.builtin.debug:
+        msg: "{{ output.stdout_lines[0] }}"
+
+    - name: Display version details
+      ansible.builtin.debug:
+        msg: "{{ output.stdout_lines[1] }}"
