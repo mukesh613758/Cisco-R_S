@@ -1,0 +1,39 @@
+---
+- name: Verify Custom Execution Environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Check Python version
+      ansible.builtin.command: python3 --version
+      register: python_version
+      changed_when: false
+
+    - name: Display Python version
+      ansible.builtin.debug:
+        msg: "{{ python_version.stdout }}"
+
+    - name: Verify Python libraries
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import netmiko
+            import textfsm
+            import ntc_templates
+            import napalm
+            import pandas
+            import jinja2
+            import requests
+            import openpyxl
+
+            print("All Python libraries installed successfully")
+      register: result
+      changed_when: false
+
+    - name: Display result
+      ansible.builtin.debug:
+        msg: "{{ result.stdout }}"
