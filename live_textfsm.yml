@@ -1,0 +1,46 @@
+---
+- name: Live Cisco Interface Report
+  hosts: all
+  gather_facts: false
+
+  tasks:
+
+    - name: Collect live interface details
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief
+      register: output
+      no_log: true
+
+    - name: Parse output using Python and TextFSM
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import sys
+            import json
+            from ntc_templates.parse import parse_output
+
+            result = parse_output(
+                platform="cisco_ios",
+                command="show ip interface brief",
+                data=sys.stdin.read()
+            )
+
+            print(json.dumps(result))
+        stdin: "{{ output.stdout[0] }}"
+      delegate_to: localhost
+      register: parsed
+      changed_when: false
+
+    - name: Display readable interface details
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.interface }} |
+          {{ item.ip_address }} |
+          Status: {{ item.status }} |
+          Protocol: {{ item.proto }}
+      loop: "{{ parsed.stdout | from_json }}"
+      loop_control:
+        label: "{{ item.interface }}"
