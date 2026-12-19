@@ -1,20 +1,41 @@
 ---
-- name: Cisco Show Commands
+- name: Cisco Network Health Check
   hosts: all
   gather_facts: false
 
   tasks:
-    - name: Execute show commands
+
+    - name: Collect Cisco show commands
       cisco.ios.ios_command:
         commands:
           - show ip interface brief
           - show version
       register: output
+      no_log: true
 
-    - name: Display interface details
+    - name: Display interface report
       ansible.builtin.debug:
-        msg: "{{ output.stdout_lines[0] }}"
+        msg: "{{ report.splitlines() }}"
+      vars:
+        report: |
+          ==========================================
+          DEVICE: {{ inventory_hostname }}
+          ==========================================
+          {{ output.stdout[0] }}
+          ==========================================
 
-    - name: Display version details
+    - name: Display software and uptime
       ansible.builtin.debug:
-        msg: "{{ output.stdout_lines[1] }}"
+        msg: "{{ report.splitlines() }}"
+      vars:
+        report: |
+          ==========================================
+          DEVICE: {{ inventory_hostname }}
+          SOFTWARE DETAILS
+          ==========================================
+          {% for line in output.stdout_lines[1] %}
+          {% if 'Version' in line or 'uptime is' in line or 'Processor board ID' in line or 'System image file' in line %}
+          {{ line }}
+          {% endif %}
+          {% endfor %}
+          ==========================================
