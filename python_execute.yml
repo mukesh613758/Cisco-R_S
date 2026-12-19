@@ -1,0 +1,24 @@
+---
+- name: Execute Python Script
+  hosts: all
+  gather_facts: false
+
+  tasks:
+
+    - name: Run Python network check
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ playbook_dir }}/network_check.py"
+          - "{{ ansible_host | default(inventory_hostname) }}"
+      delegate_to: localhost
+      environment:
+        ROUTER_USER: "{{ ansible_user }}"
+        ROUTER_PASSWORD: "{{ ansible_password }}"
+      register: result
+      changed_when: false
+      no_log: true
+
+    - name: Display Python output
+      ansible.builtin.debug:
+        msg: "{{ result.stdout_lines }}"
