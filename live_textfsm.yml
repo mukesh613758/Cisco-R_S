@@ -10,7 +10,7 @@
         commands:
           - show ip interface brief
       register: output
-      no_log: true
+      no_log: false
 
     - name: Parse output using Python and TextFSM
       ansible.builtin.command:
